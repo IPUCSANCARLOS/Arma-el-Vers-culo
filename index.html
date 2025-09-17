@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arma el Versículo - Juego Bíblico IPUC</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Pantalla de Bienvenida */
+        .welcome-screen {
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+
+        .welcome-screen h1 {
+            color: #1e4d8b;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 1s infinite;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: white;
+            font-size: 1.2em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            margin: 30px 0;
+        }
+
+        .input-group label {
+            display: block;
+            color: #1e4d8b;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .input-group input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #1e4d8b;
+            border-radius: 10px;
+            font-family: 'Fredoka', cursive;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #ffd700;
+            transform: scale(1.05);
+        }
+
+        .avatar-selection {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .avatar-option {
+            cursor: pointer;
+            transition: transform 0.3s;
+            padding: 10px;
+            border: 3px solid transparent;
+            border-radius: 15px;
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .avatar-option.selected {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+            animation: pulse 1s infinite;
+        }
+
+        .avatar-icon {
+            font-size: 80px;
+        }
+
+        .mode-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Fredoka', cursive;
+        }
+
+        .mode-btn.learning {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .mode-btn.challenge {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            color: white;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.selected {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,215,0,0.5);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e4d8b, #4a90e2);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Fredoka', cursive;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-2px);
+        }
+
+        /* Pantalla de Juego */
+        .game-screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #1e4d8b, #4a90e2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+        }
+
+        .player-avatar {
+            font-size: 40px;
+        }
+
+        .level-info {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .phase-1 { background: #43e97b !important; } /* Verde - Iniciación */
+        .phase-2 { background: #ffa726 !important; } /* Naranja - Básico */
+        .phase-3 { background: #ef5350 !important; } /* Rojo - Intermedio */
+        .phase-4 { background: #7e57c2 !important; } /* Morado - Avanzado */
+        .phase-5 { background: #ec407a !important; } /* Rosa - Experto */
+        .phase-6 { background: #26a69a !important; } /* Verde azulado - Maestro */
+        .phase-7 { background: #5c6bc0 !important; } /* Azul índigo - Gran Maestro */
+
+        .timer {
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            display: none;
+        }
+
+        .timer.active {
+            display: block;
+            animation: pulse 1s infinite;
+        }
+
+        .verse-reference {
+            text-align: center;
+            font-size: 1.5em;
+            color: #1e4d8b;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(30, 77, 139, 0.1);
+            border-radius: 10px;
+        }
+
+        .drop-zone {
+            min-height: 150px;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border: 3px dashed #1e4d8b;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            transform: scale(1.02);
+        }
+
+        .pieces-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .word-piece {
+            background: linear-gradient(135deg, #4a90e2, #1e4d8b);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.3s;
+            font-size: 1.1em;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            user-select: none;
+        }
+
+        .word-piece:hover {
+            transform: translateY(-5px) rotate(2deg);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .word-piece.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .word-piece.placed {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b, #38f9d7, #4a90e2, #fa709a);
+            background-size: 200% 100%;
+            border-radius: 15px;
+            transition: width 0.5s;
+            animation: gradient 3s ease infinite;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Fredoka', cursive;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .feedback-message {
+            text-align: center;
+            font-size: 1.3em;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .feedback-message.success {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            display: block;
+            animation: bounceIn 0.5s;
+        }
+
+        .feedback-message.error {
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+            color: white;
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        .phase-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 5px;
+        }
+
+        .phase-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            transition: all 0.3s;
+        }
+
+        .phase-dot.active {
+            transform: scale(1.3);
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .phase-1-dot { background: #43e97b; }
+        .phase-2-dot { background: #ffa726; }
+        .phase-3-dot { background: #ef5350; }
+        .phase-4-dot { background: #7e57c2; }
+        .phase-5-dot { background: #ec407a; }
+        .phase-6-dot { background: #26a69a; }
+        .phase-7-dot { background: #5c6bc0; }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .welcome-screen h1 {
+                font-size: 1.8em;
+            }
+
+            .avatar-icon {
+                font-size: 60px;
+            }
+
+            .word-piece {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .game-header {
+                justify-content: center;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-screen h1 {
+                font-size: 1.5em;
+            }
+
+            .welcome-message {
+                font-size: 1em;
+            }
+
+            .mode-btn {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de Bienvenida -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>🌟 ¡Arma el Versículo! 🌟</h1>
+            
+            <div class="welcome-message">
+                <p>✨ ¡Bienvenido al mundo maravilloso de la Palabra de Dios! ✨</p>
+                <p>📖 Aprende, juega y diviértete armando versículos bíblicos 📖</p>
+                <p>💙 "Lámpara es a mis pies tu palabra, Y lumbrera a mi camino" - Salmos 119:105 💙</p>
+            </div>
+
+            <div class="input-group">
+                <label for="playerName">✏️ ¿Cómo te llamas?</label>
+                <input type="text" id="playerName" placeholder="Escribe tu nombre aquí" maxlength="20">
+            </div>
+
+            <div class="input-group">
+                <label>👦👧 Elige tu avatar:</label>
+                <div class="avatar-selection">
+                    <div class="avatar-option" data-avatar="👦">
+                        <div class="avatar-icon">👦</div>
+                        <p>Niño</p>
+                    </div>
+                    <div class="avatar-option" data-avatar="👧">
+                        <div class="avatar-icon">👧</div>
+                        <p>Niña</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>🎮 Elige el modo de juego:</label>
+                <div class="mode-selection">
+                    <button class="mode-btn learning" data-mode="learning">
+                        📚 Modo Aprendizaje<br>
+                        <small>Sin límite de tiempo</small>
+                    </button>
+                    <button class="mode-btn challenge" data-mode="challenge">
+                        ⏰ Modo Reto<br>
+                        <small>¡Contra el reloj!</small>
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="startBtn" disabled>
+                ¡Comenzar a Jugar! 🎮
+            </button>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div class="game-screen" id="gameScreen">
+            <div class="game-header">
+                <div class="player-info">
+                    <span class="player-avatar" id="playerAvatar">👦</span>
+                    <span id="playerNameDisplay">Jugador</span>
+                </div>
+                
+                <div class="level-info">
+                    Nivel <span id="currentLevel">1</span> de <span id="totalLevels">35</span>
+                    <span class="difficulty-badge" id="difficultyBadge">Fase 1</span>
+                </div>
+
+                <div class="timer" id="timer">
+                    ⏰ <span id="timeLeft">60</span>s
+                </div>
+            </div>
+
+            <div class="phase-indicator" id="phaseIndicator">
+                <!-- Se generará dinámicamente -->
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="verse-reference" id="verseReference">
+                📖 Juan 3:16
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+                <p style="color: #1e4d8b; opacity: 0.5;">Arrastra las palabras aquí en el orden correcto</p>
+            </div>
+
+            <div class="pieces-container" id="piecesContainer">
+                <!-- Las piezas se generarán dinámicamente -->
+            </div>
+
+            <button class="btn-check" id="checkBtn">
+                ✅ Verificar Versículo
+            </button>
+
+            <div class="feedback-message" id="feedbackMessage"></div>
+
+            <button class="btn-primary" id="nextBtn" style="display: none;">
+                Siguiente Versículo ➡️
+            </button>
+
+            <button class="btn-primary" id="restartBtn" style="display: none;">
+                🎮 Jugar de Nuevo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de versículos con 35 niveles en 7 fases de dificultad progresiva
+        const verses = [
+            // FASE 1: NIVELES 1-5 (INICIACIÓN - versículos cortos y conocidos)
+            {
+                reference: "Juan 3:16",
+                text: "Porque de tal manera amó Dios al mundo que ha dado a su Hijo unigénito",
+                words: ["Porque", "de tal manera", "amó Dios", "al mundo", "que ha dado", "a su Hijo", "unigénito"],
+                phase: 1
+            },
+            {
+                reference: "Salmos 23:1",
+                text: "Jehová es mi pastor nada me faltará",
+                words: ["Jehová", "es", "mi pastor", "nada", "me faltará"],
+                phase: 1
+            },
+            {
+                reference: "Proverbios 3:5",
+                text: "Confía en Jehová de todo tu corazón",
+                words: ["Confía", "en Jehová", "de todo", "tu corazón"],
+                phase: 1
+            },
+            {
+                reference: "Filipenses 4:13",
+                text: "Todo lo puedo en Cristo que me fortalece",
+                words: ["Todo", "lo puedo", "en Cristo", "que", "me fortalece"],
+                phase: 1
+            },
+            {
+                reference: "Mateo 11:28",
+                text: "Venid a mí todos los que estáis trabajados y cargados",
+                words: ["Venid a mí", "todos", "los que", "estáis", "trabajados", "y cargados"],
+                phase: 1
+            },
+
+            // FASE 2: NIVELES 6-10 (BÁSICO - versículos medianos, más palabras)
+            {
+                reference: "Jeremías 29:11",
+                text: "Porque yo sé los pensamientos que tengo acerca de vosotros dice Jehová",
+                words: ["Porque yo sé", "los pensamientos", "que tengo", "acerca de vosotros", "dice Jehová"],
+                phase: 2
+            },
+            {
+                reference: "Romanos 8:28",
+                text: "A los que aman a Dios todas las cosas les ayudan a bien",
+                words: ["A los que", "aman a Dios", "todas las cosas", "les ayudan", "a bien"],
+                phase: 2
+            },
+            {
+                reference: "Isaías 40:31",
+                text: "Los que esperan a Jehová tendrán nuevas fuerzas levantarán alas como las águilas",
+                words: ["Los que esperan", "a Jehová", "tendrán nuevas fuerzas", "levantarán alas", "como las águilas"],
+                phase: 2
+            },
+            {
+                reference: "Gálatas 5:22-23",
+                text: "El fruto del Espíritu es amor gozo paz paciencia benignidad bondad fe mansedumbre templanza",
+                words: ["El fruto", "del Espíritu", "es amor", "gozo paz", "paciencia benignidad", "bondad fe", "mansedumbre templanza"],
+                phase: 2
+            },
+            {
+                reference: "Salmos 119:105",
+                text: "Lámpara es a mis pies tu palabra y lumbrera a mi camino",
+                words: ["Lámpara es", "a mis pies", "tu palabra", "y lumbrera", "a mi camino"],
+                phase: 2
+            },
+
+            // FASE 3: NIVELES 11-15 (INTERMEDIO - versículos completos, estructura más compleja)
+            {
+                reference: "1 Corintios 13:4-7",
+                text: "El amor es sufrido es benigno no tiene envidia no es jactancioso no se envanece no hace nada indebido",
+                words: ["El amor", "es sufrido", "es benigno", "no tiene envidia", "no es jactancioso", "no se envanece", "no hace nada indebido"],
+                phase: 3
+            },
+            {
+                reference: "Efesios 4:32",
+                text: "Antes sed benignos unos con otros misericordiosos perdonándoos unos a otros como Dios también os perdonó a vosotros en Cristo",
+                words: ["Antes sed benignos", "unos con otros", "misericordiosos", "perdonándoos unos a otros", "como Dios también os perdonó", "a vosotros en Cristo"],
+                phase: 3
+            },
+            {
+                reference: "Proverbios 16:3",
+                text: "Encomienda a Jehová tus obras y tus pensamientos serán afirmados",
+                words: ["Encomienda a Jehová", "tus obras", "y tus pensamientos", "serán afirmados"],
+                phase: 3
+            },
+            {
+                reference: "Colosenses 3:23",
+                text: "Y todo lo que hagáis hacedlo de corazón como para el Señor y no para los hombres",
+                words: ["Y todo lo que hagáis", "hacedlo de corazón", "como para el Señor", "y no para los hombres"],
+                phase: 3
+            },
+            {
+                reference: "Santiago 1:19",
+                text: "Sabéis esto mis amados hermanos pero todo hombre sea pronto para oír tardío para hablar tardío para airarse",
+                words: ["Sabéis esto", "mis amados hermanos", "pero todo hombre", "sea pronto para oír", "tardío para hablar", "tardío para airarse"],
+                phase: 3
+            },
+
+            // FASE 4: NIVELES 16-20 (AVANZADO - versículos largos, vocabulario bíblico específico)
+            {
+                reference: "Romanos 12:2",
+                text: "No os conforméis a este siglo sino transformaos por medio de la renovación de vuestro entendimiento",
+                words: ["No os conforméis", "a este siglo", "sino transformaos", "por medio de", "la renovación", "de vuestro entendimiento"],
+                phase: 4
+            },
+            {
+                reference: "Filipenses 4:6-7",
+                text: "Por nada estéis afanosos sino sean conocidas vuestras peticiones delante de Dios en toda oración y ruego con acción de gracias",
+                words: ["Por nada estéis afanosos", "sino sean conocidas", "vuestras peticiones", "delante de Dios", "en toda oración y ruego", "con acción de gracias"],
+                phase: 4
+            },
+            {
+                reference: "Hebreos 11:1",
+                text: "Es pues la fe la certeza de lo que se espera la convicción de lo que no se ve",
+                words: ["Es pues la fe", "la certeza", "de lo que se espera", "la convicción", "de lo que no se ve"],
+                phase: 4
+            },
+            {
+                reference: "1 Tesalonicenses 5:16-18",
+                text: "Gozosos siempre orando sin cesar dando gracias en todo porque esta es la voluntad de Dios para con vosotros en Cristo Jesús",
+                words: ["Gozosos siempre", "orando sin cesar", "dando gracias en todo", "porque esta es", "la voluntad de Dios", "para con vosotros", "en Cristo Jesús"],
+                phase: 4
+            },
+            {
+                reference: "Proverbios 3:5-6",
+                text: "Confía en Jehová de todo tu corazón y no te apoyes en tu propia prudencia reconócelo en todos tus caminos y él enderezará tus veredas",
+                words: ["Confía en Jehová", "de todo tu corazón", "y no te apoyes", "en tu propia prudencia", "reconócelo en todos tus caminos", "y él enderezará tus veredas"],
+                phase: 4
+            },
+
+            // FASE 5: NIVELES 21-25 (EXPERTO - versículos muy largos, múltiples cláusulas)
+            {
+                reference: "Juan 14:27",
+                text: "La paz os dejo mi paz os doy no os la doy como el mundo la da no se turbe vuestro corazón ni tenga miedo",
+                words: ["La paz os dejo", "mi paz os doy", "no os la doy", "como el mundo la da", "no se turbe", "vuestro corazón", "ni tenga miedo"],
+                phase: 5
+            },
+            {
+                reference: "2 Timoteo 3:16-17",
+                text: "Toda la Escritura es inspirada por Dios y útil para enseñar para redargüir para corregir para instruir en justicia a fin de que el hombre de Dios sea perfecto enteramente preparado para toda buena obra",
+                words: ["Toda la Escritura", "es inspirada por Dios", "y útil para enseñar", "para redargüir", "para corregir", "para instruir en justicia", "a fin de que", "el hombre de Dios", "sea perfecto", "enteramente preparado", "para toda buena obra"],
+                phase: 5
+            },
+            {
+                reference: "Efesios 6:10-11",
+                text: "Por lo demás hermanos míos fortaleceos en el Señor y en el poder de su fuerza vestíos de toda la armadura de Dios para que podáis estar firmes contra las asechanzas del diablo",
+                words: ["Por lo demás", "hermanos míos", "fortaleceos en el Señor", "y en el poder de su fuerza", "vestíos de toda la armadura de Dios", "para que podáis estar firmes", "contra las asechanzas del diablo"],
+                phase: 5
+            },
+            {
+                reference: "Filipenses 2:3-4",
+                text: "Nada hagáis por contienda o por vanagloria sino por humildad estimando cada uno a los demás como superiores a él mismos no mirando cada uno por lo suyo propio sino cada cual también por lo de los otros",
+                words: ["Nada hagáis", "por contienda o por vanagloria", "sino por humildad", "estimando cada uno", "a los demás como superiores a él", "no mirando cada uno", "por lo suyo propio", "sino cada cual también", "por lo de los otros"],
+                phase: 5
+            },
+            {
+                reference: "Romanos 15:13",
+                text: "Y el Dios de esperanza os llene de todo gozo y paz en el creer para que abundéis en esperanza por el poder del Espíritu Santo",
+                words: ["Y el Dios de esperanza", "os llene de todo gozo", "y paz en el creer", "para que abundéis", "en esperanza", "por el poder", "del Espíritu Santo"],
+                phase: 5
+            },
+
+            // FASE 6: NIVELES 26-30 (MAESTRO - versículos complejos, lenguaje teológico profundo)
+            {
+                reference: "Colosenses 1:16-17",
+                text: "Porque en él fueron creadas todas las cosas en los cielos y en la tierra las visibles y las invisibles sean tronos sean dominios sean principados sean potestades todo fue creado por medio de él y para él y él es antes de todas las cosas y todas las cosas en él subsisten",
+                words: ["Porque en él", "fueron creadas todas las cosas", "en los cielos y en la tierra", "las visibles y las invisibles", "sean tronos sean dominios", "sean principados sean potestades", "todo fue creado por medio de él", "y para él", "y él es antes de todas las cosas", "y todas las cosas en él subsisten"],
+                phase: 6
+            },
+            {
+                reference: "Hebreos 4:12",
+                text: "Porque la palabra de Dios es viva y eficaz y más cortante que toda espada de dos filos penetrante hasta partir el alma y el espíritu las coyunturas y los tuétanos y discierne los pensamientos y las intenciones del corazón",
+                words: ["Porque la palabra de Dios", "es viva y eficaz", "y más cortante que toda espada de dos filos", "penetrante hasta partir", "el alma y el espíritu", "las coyunturas y los tuétanos", "y discierne los pensamientos", "y las intenciones del corazón"],
+                phase: 6
+            },
+            {
+                reference: "Romanos 8:38-39",
+                text: "Porque estoy seguro de que ni la muerte ni la vida ni los ángeles ni los principados ni las potestades ni lo presente ni lo por venir ni lo alto ni lo profundo ni ninguna otra cosa creada nos podrá separar del amor de Dios que es en Cristo Jesús Señor nuestro",
+                words: ["Porque estoy seguro", "de que ni la muerte ni la vida", "ni los ángeles ni los principados", "ni las potestades", "ni lo presente ni lo por venir", "ni lo alto ni lo profundo", "ni ninguna otra cosa creada", "nos podrá separar", "del amor de Dios", "que es en Cristo Jesús Señor nuestro"],
+                phase: 6
+            },
+            {
+                reference: "1 Pedro 1:3-4",
+                text: "Bendito el Dios y Padre de nuestro Señor Jesucristo que según su grande misericordia nos hizo renacer para una esperanza viva por la resurrección de Jesucristo de los muertos para una herencia incorruptible incontaminada e inmarcesible reservada en los cielos para vosotros",
+                words: ["Bendito el Dios y Padre", "de nuestro Señor Jesucristo", "que según su grande misericordia", "nos hizo renacer", "para una esperanza viva", "por la resurrección de Jesucristo de los muertos", "para una herencia incorruptible", "incontaminada e inmarcesible", "reservada en los cielos para vosotros"],
+                phase: 6
+            },
+            {
+                reference: "Apocalipsis 21:4",
+                text: "Enjugará Dios toda lágrima de los ojos de ellos y ya no habrá muerte ni habrá más llanto ni clamor ni dolor porque las primeras cosas pasaron",
+                words: ["Enjugará Dios", "toda lágrima de los ojos de ellos", "y ya no habrá muerte", "ni habrá más llanto", "ni clamor ni dolor", "porque las primeras cosas pasaron"],
+                phase: 6
+            },
+
+            // FASE 7: NIVELES 31-35 (GRAN MAESTRO - ¡DESAFÍO MÁXIMO! versículos extremadamente largos y complejos)
+            {
+                reference: "Juan 1:1-3",
+                text: "En el principio era el Verbo y el Verbo era con Dios y el Verbo era Dios Este era en el principio con Dios Todas las cosas por él fueron hechas y sin él nada de lo que ha sido hecho fue hecho",
+                words: ["En el principio era el Verbo", "y el Verbo era con Dios", "y el Verbo era Dios", "Este era en el principio con Dios", "Todas las cosas por él fueron hechas", "y sin él nada de lo que ha sido hecho", "fue hecho"],
+                phase: 7
+            },
+            {
+                reference: "Efesios 1:3-6",
+                text: "Bendito sea el Dios y Padre de nuestro Señor Jesucristo que nos bendijo con toda bendición espiritual en los lugares celestiales en Cristo según nos escogió en él antes de la fundación del mundo para que fuésemos santos y sin mancha delante de él en amor habiéndonos predestinado para ser adoptados hijos suyos por medio de Jesucristo según el puro afecto de su voluntad",
+                words: ["Bendito sea el Dios y Padre", "de nuestro Señor Jesucristo", "que nos bendijo con toda bendición espiritual", "en los lugares celestiales en Cristo", "según nos escogió en él", "antes de la fundación del mundo", "para que fuésemos santos y sin mancha", "delante de él en amor", "habiéndonos predestinado", "para ser adoptados hijos suyos", "por medio de Jesucristo", "según el puro afecto de su voluntad"],
+                phase: 7
+            },
+            {
+                reference: "Romanos 5:1-5",
+                text: "Justificados pues por la fe tenemos paz para con Dios por medio de nuestro Señor Jesucristo por quien también tenemos entrada por la fe a esta gracia en la cual estamos firmes y nos gloriamos en la esperanza de la gloria de Dios Y no sólo esto sino que también nos gloriamos en las tribulaciones sabiendo que la tribulación produce paciencia y la paciencia prueba y la prueba esperanza y la esperanza no avergüenza porque el amor de Dios ha sido derramado en nuestros corazones por el Espíritu Santo que nos fue dado",
+                words: ["Justificados pues por la fe", "tenemos paz para con Dios", "por medio de nuestro Señor Jesucristo", "por quien también tenemos entrada", "por la fe a esta gracia", "en la cual estamos firmes", "y nos gloriamos en la esperanza", "de la gloria de Dios", "Y no sólo esto", "sino que también nos gloriamos en las tribulaciones", "sabiendo que la tribulación produce paciencia", "y la paciencia prueba", "y la prueba esperanza", "y la esperanza no avergüenza", "porque el amor de Dios ha sido derramado", "en nuestros corazones", "por el Espíritu Santo que nos fue dado"],
+                phase: 7
+            },
+            {
+                reference: "1 Corintios 15:51-53",
+                text: "He aquí os digo un misterio No todos dormiremos mas todos seremos transformados en un momento en un abrir y cerrar de ojos a la final trompeta porque sonará la trompeta y los muertos serán resucitados incorruptibles y nosotros seremos transformados Porque es necesario que esto corruptible se vista de incorrupción y esto mortal se vista de inmortalidad",
+                words: ["He aquí os digo un misterio", "No todos dormiremos", "mas todos seremos transformados", "en un momento", "en un abrir y cerrar de ojos", "a la final trompeta", "porque sonará la trompeta", "y los muertos serán resucitados incorruptibles", "y nosotros seremos transformados", "Porque es necesario", "que esto corruptible se vista de incorrupción", "y esto mortal se vista de inmortalidad"],
+                phase: 7
+            },
+            {
+                reference: "Filipenses 3:7-11",
+                text: "Pero cuantas cosas eran para mí ganancia las he estimado como pérdida por causa de Cristo Y ciertamente cuento todas las cosas como pérdida por la excelencia del conocimiento de Cristo Jesús mi Señor por amor del cual lo he padecido todo y lo tengo por basura para ganar a Cristo y ser hallado en él no teniendo mi propia justicia la que es por la ley sino la que es por la fe de Cristo la justicia que es de Dios por la fe para conocerle a él y el poder de su resurrección y la participación de sus padecimientos llegando a ser semejante a él en su muerte si quizá llegase a la resurrección de entre los muertos",
+                words: ["Pero cuantas cosas", "eran para mí ganancia", "las he estimado como pérdida", "por causa de Cristo", "Y ciertamente cuento todas las cosas como pérdida", "por la excelencia del conocimiento", "de Cristo Jesús mi Señor", "por amor del cual lo he padecido todo", "y lo tengo por basura", "para ganar a Cristo", "y ser hallado en él", "no teniendo mi propia justicia", "la que es por la ley", "sino la que es por la fe de Cristo", "la justicia que es de Dios por la fe", "para conocerle a él", "y el poder de su resurrección", "y la participación de sus padecimientos", "llegando a ser semejante a él en su muerte", "si quizá llegase a la resurrección de entre los muertos"],
+                phase: 7
+            }
+        ];
+
+        // Variables del juego
+        let playerName = '';
+        let playerAvatar = '';
+        let gameMode = '';
+        let currentLevel = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let placedWords = [];
+        let correctOrder = [];
+
+        // Referencias a elementos DOM
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const playerNameInput = document.getElementById('playerName');
+        const startBtn = document.getElementById('startBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const dropZone = document.getElementById('dropZone');
+        const piecesContainer = document.getElementById('piecesContainer');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const progressFill = document.getElementById('progressFill');
+        const difficultyBadge = document.getElementById('difficultyBadge');
+        const phaseIndicator = document.getElementById('phaseIndicator');
+
+        // Funciones de audio simuladas
+        const playSound = (type) => {
+            // Simulación de vibración para dispositivos móviles
+            if ('vibrate' in navigator) {
+                if (type === 'success') {
+                    navigator.vibrate(200);
+                } else if (type === 'error') {
+                    navigator.vibrate([100, 50, 100]);
+                } else if (type === 'click') {
+                    navigator.vibrate(50);
+                }
+            }
+
+            // Audio Context para sonidos básicos
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                if (type === 'success') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.value = 0.3;
+                } else if (type === 'error') {
+                    oscillator.frequency.value = 300;
+                    gainNode.gain.value = 0.2;
+                } else if (type === 'click') {
+                    oscillator.frequency.value = 600;
+                    gainNode.gain.value = 0.1;
+                }
+
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch(e) {
+                console.log("Audio context not supported");
+            }
+        };
+
+        // Selección de avatar
+        document.querySelectorAll('.avatar-option').forEach(option => {
+            option.addEventListener('click', function() {
+                playSound('click');
+                document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                playerAvatar = this.dataset.avatar;
+                checkIfCanStart();
+            });
+        });
+
+        // Selección de modo
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                playSound('click');
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                gameMode = this.dataset.mode;
+                checkIfCanStart();
+            });
+        });
+
+        // Verificar si se puede iniciar el juego
+        playerNameInput.addEventListener('input', checkIfCanStart);
+
+        function checkIfCanStart() {
+            if (playerNameInput.value.trim() && playerAvatar && gameMode) {
+                startBtn.disabled = false;
+            } else {
+                startBtn.disabled = true;
+            }
+        }
+
+        // Iniciar juego
+        startBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            playSound('click');
+            playerName = playerNameInput.value.trim();
+            document.getElementById('playerNameDisplay').textContent = playerName;
+            document.getElementById('playerAvatar').textContent = playerAvatar;
+            document.getElementById('totalLevels').textContent = verses.length;
+            
+            // Generar indicador de fases
+            generatePhaseIndicator();
+            
+            if (gameMode === 'challenge') {
+                document.getElementById('timer').classList.add('active');
+                startTimer();
+            }
+            
+            welcomeScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            
+            loadLevel();
+        }
+
+        // Generar indicador visual de fases
+        function generatePhaseIndicator() {
+            phaseIndicator.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                const dot = document.createElement('div');
+                dot.className = `phase-dot phase-${i}-dot`;
+                phaseIndicator.appendChild(dot);
+            }
+            updatePhaseIndicator();
+        }
+
+        function updatePhaseIndicator() {
+            const dots = phaseIndicator.querySelectorAll('.phase-dot');
+            const currentPhase = Math.floor(currentLevel / 5) + 1; // 5 niveles por fase
+            dots.forEach((dot, index) => {
+                if (index + 1 <= currentPhase) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // Cargar nivel
+        function loadLevel() {
+            const verse = verses[currentLevel];
+            const currentPhase = verse.phase;
+            const phaseNames = [
+                "Fase 1: ¡Empezamos!", 
+                "Fase 2: ¡Vas muy bien!", 
+                "Fase 3: ¡Estás en la mitad!", 
+                "Fase 4: ¡Casi lo logras!", 
+                "Fase 5: ¡Desafío Máximo!",
+                "Fase 6: ¡Eres un Maestro!",
+                "Fase 7: ¡Gran Maestro Bíblico!"
+            ];
+            
+            document.getElementById('currentLevel').textContent = currentLevel + 1;
+            document.getElementById('verseReference').textContent = `📖 ${verse.reference}`;
+            
+            // Actualizar badge de fase
+            difficultyBadge.textContent = phaseNames[currentPhase - 1].split(":")[0];
+            difficultyBadge.className = 'difficulty-badge';
+            difficultyBadge.classList.add(`phase-${currentPhase}`);
+            
+            // Actualizar indicador de fase
+            updatePhaseIndicator();
+            
+            // Limpiar zona de drop
+            dropZone.innerHTML = '<p style="color: #1e4d8b; opacity: 0.5;">Arrastra las palabras aquí en el orden correcto</p>';
+            placedWords = [];
+            correctOrder = [...verse.words];
+            
+            // Mezclar palabras
+            const shuffledWords = [...verse.words].sort(() => Math.random() - 0.5);
+            
+            // Crear piezas
+            piecesContainer.innerHTML = '';
+            shuffledWords.forEach((word, index) => {
+                const piece = document.createElement('div');
+                piece.className = 'word-piece';
+                piece.textContent = word;
+                piece.draggable = true;
+                piece.dataset.word = word;
+                piece.dataset.id = `piece-${index}`;
+                
+                // Eventos de drag
+                piece.addEventListener('dragstart', handleDragStart);
+                piece.addEventListener('dragend', handleDragEnd);
+                
+                // Eventos táctiles para móviles
+                piece.addEventListener('touchstart', handleTouchStart, {passive: true});
+                piece.addEventListener('touchmove', handleTouchMove, {passive: false});
+                piece.addEventListener('touchend', handleTouchEnd);
+                
+                piecesContainer.appendChild(piece);
+            });
+            
+            // Actualizar barra de progreso
+            const progress = ((currentLevel) / verses.length) * 100;
+            progressFill.style.width = `${progress}%`;
+        }
+
+        // Funciones de drag and drop
+        let draggedElement = null;
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.target.innerHTML);
+            playSound('click');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        // Eventos de la zona de drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            
+            if (draggedElement) {
+                const word = draggedElement.dataset.word;
+                if (!placedWords.includes(word)) {
+                    placedWords.push(word);
+                    updateDropZone();
+                    draggedElement.classList.add('placed');
+                    draggedElement.draggable = false;
+                    playSound('click');
+                }
+            }
+        });
+
+        // Soporte táctil para móviles
+        let touchItem = null;
+        let touchOffset = {x: 0, y: 0};
+
+        function handleTouchStart(e) {
+            touchItem = e.target;
+            const touch = e.touches[0];
+            const rect = touchItem.getBoundingClientRect();
+            touchOffset.x = touch.clientX - rect.left;
+            touchOffset.y = touch.clientY - rect.top;
+            touchItem.style.position = 'fixed';
+            touchItem.style.zIndex = '1000';
+            touchItem.classList.add('dragging');
+            playSound('click');
+        }
+
+        function handleTouchMove(e) {
+            if (!touchItem) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            touchItem.style.left = (touch.clientX - touchOffset.x) + 'px';
+            touchItem.style.top = (touch.clientY - touchOffset.y) + 'px';
+        }
+
+        function handleTouchEnd(e) {
+            if (!touchItem) return;
+            
+            const touch = e.changedTouches[0];
+            const dropZoneRect = dropZone.getBoundingClientRect();
+            
+            if (touch.clientX >= dropZoneRect.left && 
+                touch.clientX <= dropZoneRect.right && 
+                touch.clientY >= dropZoneRect.top && 
+                touch.clientY <= dropZoneRect.bottom) {
+                
+                const word = touchItem.dataset.word;
+                if (!placedWords.includes(word)) {
+                    placedWords.push(word);
+                    updateDropZone();
+                    touchItem.classList.add('placed');
+                    touchItem.style.display = 'none';
+                    playSound('click');
+                }
+            }
+            
+            touchItem.style.position = '';
+            touchItem.style.zIndex = '';
+            touchItem.style.left = '';
+            touchItem.style.top = '';
+            touchItem.classList.remove('dragging');
+            touchItem = null;
+        }
+
+        // Actualizar zona de drop
+        function updateDropZone() {
+            dropZone.innerHTML = '';
+            placedWords.forEach(word => {
+                const wordElement = document.createElement('span');
+                wordElement.className = 'word-piece placed';
+                wordElement.textContent = word;
+                wordElement.style.margin = '5px';
+                dropZone.appendChild(wordElement);
+            });
+        }
+
+        // Verificar respuesta
+        checkBtn.addEventListener('click', checkAnswer);
+
+        function checkAnswer() {
+            playSound('click');
+            const isCorrect = JSON.stringify(placedWords) === JSON.stringify(correctOrder);
+            
+            if (isCorrect) {
+                playSound('success');
+                showConfetti();
+                
+                // Mensajes personalizados según la fase
+                let message = "";
+                const currentPhase = verses[currentLevel].phase;
+                
+                switch(currentPhase) {
+                    case 1:
+                        message = `¡Muy bien ${playerName}! 🎉 Estás comenzando con mucha sabiduría. "Guarda mi hijo el mandamiento de tu padre" - Proverbios 6:20`;
+                        break;
+                    case 2:
+                        message = `¡Excelente ${playerName}! 💪 Tu entendimiento crece como un árbol plantado junto a las aguas. ¡Sigue así!`;
+                        break;
+                    case 3:
+                        message = `¡Increíble ${playerName}! 🌟 La mitad del camino recorrido. "Corramos con paciencia la carrera" - Hebreos 12:1`;
+                        break;
+                    case 4:
+                        message = `¡Asombroso ${playerName}! 🔥 Solo unos pocos llegan hasta aquí. "Sed fuertes en el Señor" - Efesios 6:10`;
+                        break;
+                    case 5:
+                        message = `¡MAESTRO BÍBLICO ${playerName.toUpperCase()}! 🏆👑 Has dominado versículos complejos. ¡La Palabra de Dios vive en ti con poder!`;
+                        break;
+                    case 6:
+                        message = `¡IMPRESIONANTE ${playerName.toUpperCase()}! 🌠 Eres un verdadero Maestro de la Palabra. "Tu palabra es verdad desde el principio" - Salmo 119:160`;
+                        break;
+                    case 7:
+                        message = `¡GRAN MAESTRO BÍBLICO ${playerName.toUpperCase()}! 🌟💎 ¡Has alcanzado el nivel más alto! Tu corazón guarda la Palabra con sabiduría y entendimiento. ¡Eres un ejemplo para todos!`;
+                        break;
+                }
+                
+                feedbackMessage.className = 'feedback-message success';
+                feedbackMessage.innerHTML = message;
+                feedbackMessage.style.display = 'block';
+                
+                checkBtn.style.display = 'none';
+                
+                if (currentLevel < verses.length - 1) {
+                    nextBtn.style.display = 'block';
+                } else {
+                    showGameComplete();
+                }
+            } else {
+                playSound('error');
+                feedbackMessage.className = 'feedback-message error';
+                feedbackMessage.textContent = `¡Sigue intentando ${playerName}! 💪 "Todo lo puedo en Cristo que me fortalece" - Filipenses 4:13`;
+                feedbackMessage.style.display = 'block';
+                
+                setTimeout(() => {
+                    feedbackMessage.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Siguiente nivel
+        nextBtn.addEventListener('click', () => {
+            playSound('click');
+            currentLevel++;
+            feedbackMessage.style.display = 'none';
+            nextBtn.style.display = 'none';
+            checkBtn.style.display = 'block';
+            
+            // En modo reto, ajustar tiempo según fase
+            if (gameMode === 'challenge') {
+                clearInterval(timer);
+                const currentPhase = verses[currentLevel].phase;
+                if (currentPhase === 1) {
+                    timeLeft = 60;
+                } else if (currentPhase === 2) {
+                    timeLeft = 50;
+                } else if (currentPhase === 3) {
+                    timeLeft = 45;
+                } else if (currentPhase === 4) {
+                    timeLeft = 40;
+                } else if (currentPhase === 5) {
+                    timeLeft = 35;
+                } else if (currentPhase === 6) {
+                    timeLeft = 30;
+                } else {
+                    timeLeft = 25; // Fase 7 - ¡Máxima dificultad!
+                }
+                startTimer();
+            }
+            
+            loadLevel();
+        });
+
+        // Mostrar confeti
+        function showConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#ffd700', '#ff6b6b', '#4a90e2', '#43e97b', '#fa709a', '#7e57c2', '#ec407a', '#26a69a', '#5c6bc0'][Math.floor(Math.random() * 9)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Timer para modo reto
+        function startTimer() {
+            const currentPhase = verses[currentLevel].phase;
+            if (currentPhase === 1) {
+                timeLeft = 60;
+            } else if (currentPhase === 2) {
+                timeLeft = 50;
+            } else if (currentPhase === 3) {
+                timeLeft = 45;
+            } else if (currentPhase === 4) {
+                timeLeft = 40;
+            } else if (currentPhase === 5) {
+                timeLeft = 35;
+            } else if (currentPhase === 6) {
+                timeLeft = 30;
+            } else {
+                timeLeft = 25; // Fase 7 - ¡Máxima dificultad!
+            }
+            
+            updateTimerDisplay();
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 10) {
+                    document.getElementById('timer').style.animation = 'pulse 0.5s infinite';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showTimeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timeLeft').textContent = timeLeft;
+        }
+
+        function showTimeUp() {
+            playSound('error');
+            feedbackMessage.className = 'feedback-message error';
+            feedbackMessage.textContent = `¡Se acabó el tiempo ${playerName}! ⏰ No te rindas, "El Señor es mi ayudador" - Hebreos 13:6`;
+            feedbackMessage.style.display = 'block';
+            checkBtn.style.display = 'none';
+            restartBtn.style.display = 'block';
+        }
+
+        // Juego completado
+        function showGameComplete() {
+            clearInterval(timer);
+            feedbackMessage.className = 'feedback-message success';
+            feedbackMessage.innerHTML = `
+                <h2>🏆 ¡CAMPEÓN SUPREMO DE LA PALABRA ${playerName.toUpperCase()}! 🏆</h2>
+                <p>¡Has completado TODOS los 35 niveles y las 7 fases de dificultad!</p>
+                <p>✨ La Palabra de Dios ahora vive con poder y autoridad en tu corazón ✨</p>
+                <p>📖 "Tu palabra es una lámpara a mis pies y una luz en mi sendero" - Salmos 119:105 📖</p>
+                <p>⭐ ¡Continúa compartiendo esta luz con otros niños y adultos! ⭐</p>
+                <p>💖 "Y lo que has oído... encarga a hombres fieles que sean idóneos para enseñar a otros" - 2 Timoteo 2:2 💖</p>
+                <p>🚀 ¡Eres un ejemplo de fe, perseverancia y amor por la Palabra de Dios! 🚀</p>
+                <p>👑 DIOS TIENE GRANDES PLANES PARA TI, SU CAMPEÓN DE LA BIBLIA 👑</p>
+            `;
+            feedbackMessage.style.display = 'block';
+            restartBtn.style.display = 'block';
+        }
+
+        // Reiniciar juego
+        restartBtn.addEventListener('click', () => {
+            playSound('click');
+            currentLevel = 0;
+            timeLeft = 60;
+            clearInterval(timer);
+            feedbackMessage.style.display = 'none';
+            restartBtn.style.display = 'none';
+            checkBtn.style.display = 'block';
+            
+            if (gameMode === 'challenge') {
+                startTimer();
+            }
+            
+            loadLevel();
+        });
+
+        // Prevenir comportamiento por defecto en drag over para toda la página
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
